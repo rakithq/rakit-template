@@ -1,0 +1,43 @@
+# clang-tidy configuration for Rakit libraries (docs/coding-conventions.md).
+# CI treats each warning as an error. A check is turned off only when it
+# fights low-level code or a rule of docs/coding-conventions.md, and each one
+# has its reason here. tests/.clang-tidy turns off more checks for test code.
+Checks:
+  - '-*'
+  - 'bugprone-*'
+  - 'cppcoreguidelines-*'
+  - 'misc-*'
+  - 'modernize-*'
+  - 'performance-*'
+  - 'portability-*'
+  - 'readability-*'
+  # Allocators and containers on host memory must do pointer math. The
+  # sanitizers check the bounds at run time.
+  - '-cppcoreguidelines-pro-bounds-pointer-arithmetic'
+  # The conventions use #pragma once, and all target compilers support it.
+  - '-portability-avoid-pragma-once'
+  # The conventions put the return type first.
+  - '-modernize-use-trailing-return-type'
+WarningsAsErrors: '*'
+# The public C headers in include/ are C, so C++ checks do not apply. The C11
+# host program and docs/c-api-rules.md cover them.
+HeaderFilterRegex: '.*/(src|tests)/.*'
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.EnumConstantCase: lower_case
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.ProtectedMemberSuffix: _
+  readability-identifier-naming.ConstexprVariableCase: lower_case
+  readability-identifier-naming.GlobalConstantCase: lower_case
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
