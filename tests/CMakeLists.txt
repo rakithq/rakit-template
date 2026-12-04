@@ -12,6 +12,13 @@ add_test(NAME rakit_test_runner_self_test
         -DNO_CASES=$<TARGET_FILE:rakit_test_runner_no_cases>
         -P ${CMAKE_CURRENT_SOURCE_DIR}/runner/check_runner.cmake)
 
+# The library gets no memory from the heap (docs/c-api-rules.md, rule 7.2),
+# and a self-test shows that the check finds heap calls.
+rakit_add_heap_check(rakit_example_heap_check TARGETS rakit_example)
+add_library(rakit_heap_check_fixture OBJECT support/heap_check_fixture.cpp)
+rakit_add_heap_check(rakit_heap_check_self_test TARGETS rakit_heap_check_fixture
+    EXPECT_HEAP_CALLS)
+
 # Main seam: the public C API, used the way a host uses it.
 rakit_add_test(rakit_example_capi_tests
     SOURCES capi/version_tests.cpp
