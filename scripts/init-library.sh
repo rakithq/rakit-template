@@ -61,6 +61,16 @@ for file in $files; do
     esac
 done
 
+# The new names change line lengths and the order of includes, so format the
+# C and C++ files again (docs/coding-conventions.md, section 1).
+if command -v clang-format >/dev/null 2>&1; then
+    find . -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' \) \
+        -not -path './.git/*' -not -path './build/*' -exec clang-format -i {} +
+else
+    echo "clang-format not found: install the tools in scripts/tools-requirements.txt," \
+        "then run clang-format -i on the C and C++ files" >&2
+fi
+
 rm -f docs/new-library.md scripts/init-library.sh
 echo "Rakit ${title} is ready: target rakit_${name}, header rakit_${name}.h, prefix ${prefix}_."
 echo "Next: write README.md for the new library."
