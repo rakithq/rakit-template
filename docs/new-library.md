@@ -1,0 +1,25 @@
+# Make a new Rakit library
+
+1. Make a new repository from this template (on GitHub: "Use this template"),
+   or copy the files of this repository into a new repository.
+2. Run the init script with the short name, the C prefix and the display
+   name:
+
+   ```sh
+   sh scripts/init-library.sh audio rkau Audio
+   ```
+
+   The script renames `rakit_example` to `rakit_audio`, `rkex_` to `rkau_`,
+   `RKEX_` to `RKAU_` and "Rakit Example" to "Rakit Audio", in file names and
+   in file contents. Then it removes itself and this file.
+3. Write a new `README.md`.
+4. Build and test:
+
+   ```sh
+   cmake --workflow --preset ci-sanitize
+   ```
+
+5. Commit, push, and check that CI is green.
+
+The libraries are independent: after step 2, the new library owns its copy of
+the build files. To use a later change of the template, copy it by hand.
