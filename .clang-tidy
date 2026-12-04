@@ -18,11 +18,24 @@ Checks:
   - '-portability-avoid-pragma-once'
   # The conventions put the return type first.
   - '-modernize-use-trailing-return-type'
+  # The C API layer changes opaque handles to core pointers, and allocators
+  # change addresses. reinterpret_cast is the tool for both.
+  - '-cppcoreguidelines-pro-type-reinterpret-cast'
+  # The check needs gsl::owner from the Guidelines Support Library, which the
+  # libraries do not use. The heap check and the counting test allocator find
+  # leaks.
+  - '-cppcoreguidelines-owning-memory'
+  # The C API fixes many signatures, for example allocator callbacks with a
+  # size and an alignment next to each other.
+  - '-bugprone-easily-swappable-parameters'
 WarningsAsErrors: '*'
 # The public C headers in include/ are C, so C++ checks do not apply. The C11
 # host program and docs/c-api-rules.md cover them.
 HeaderFilterRegex: '.*/(src|tests)/.*'
 CheckOptions:
+  # A plain struct with only public fields is allowed
+  # (docs/coding-conventions.md, section 2).
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase

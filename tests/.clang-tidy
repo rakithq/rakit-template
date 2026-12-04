@@ -15,6 +15,11 @@ Checks:
   # REQUIRE is a statement macro, and do { ... } while (false) is the safe form
   # for one.
   - '-cppcoreguidelines-avoid-do-while'
+  # Test host allocators and the operator new counter get memory from malloc
+  # and align addresses on purpose. The core never does: the heap check finds
+  # it.
+  - '-cppcoreguidelines-no-malloc'
+  - '-performance-no-int-to-ptr'
   # The test runner prints with printf. std::print is not in the standard
   # library set of docs/coding-conventions.md.
   - '-cppcoreguidelines-pro-type-vararg'

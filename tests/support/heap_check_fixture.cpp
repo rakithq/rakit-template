@@ -7,12 +7,10 @@
 
 // NOLINTNEXTLINE(misc-use-internal-linkage): external linkage keeps the call.
 void* rakit_heap_check_fixture_malloc(std::size_t size) {
-    // NOLINTNEXTLINE(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory): on purpose.
     return std::malloc(size);
 }
 
 // NOLINTNEXTLINE(misc-use-internal-linkage): external linkage keeps the call.
 int* rakit_heap_check_fixture_new() {
-    // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): the fixture calls new on purpose.
     return new int(0);
 }
