@@ -12,6 +12,12 @@ add_test(NAME rakit_test_runner_self_test
         -DNO_CASES=$<TARGET_FILE:rakit_test_runner_no_cases>
         -P ${CMAKE_CURRENT_SOURCE_DIR}/runner/check_runner.cmake)
 
+# Tests of the check scripts, with fake tools. They need a POSIX shell.
+if(NOT WIN32)
+    add_test(NAME rakit_check_scripts_test
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
+endif()
+
 # The library gets no memory from the heap (docs/c-api-rules.md, rule 7.2),
 # and a self-test shows that the check finds heap calls.
 rakit_add_heap_check(rakit_example_heap_check TARGETS rakit_example)
