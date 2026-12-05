@@ -12,6 +12,8 @@ gives:
   in C (`tests/`).
 - A CI workflow for Windows (MSVC), Linux (GCC and Clang) and macOS (Apple
   Clang), with sanitizers (`.github/workflows/ci.yml`).
+- CodeQL code scanning of the C and C++ code and of the workflows
+  (`.github/workflows/codeql.yml`).
 - An ABI check of the C API (`scripts/abi-check.sh`).
 - A format check and clang-tidy, with pinned tool versions
   (`scripts/check-format.sh`, `scripts/run-clang-tidy.sh`).
