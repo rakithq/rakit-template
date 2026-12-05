@@ -60,7 +60,8 @@ scripts/run-clang-tidy.sh build/clang
 sh scripts/abi-check.sh develop
 ```
 
-It needs Linux and `abidiff` (package `abigail-tools`). See
+It needs Linux, Python 3, and `abidiff` and `abidw` (package
+`abigail-tools`). See
 [docs/c-api-rules.md](docs/c-api-rules.md), section 9.
 
 ## License
