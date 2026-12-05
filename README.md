@@ -13,14 +13,17 @@ gives:
 - A CI workflow for Windows (MSVC), Linux (GCC and Clang) and macOS (Apple
   Clang), with sanitizers (`.github/workflows/ci.yml`).
 - An ABI check of the C API (`scripts/abi-check.sh`).
-- The C API rules (`docs/c-api-rules.md`).
+- A format check and clang-tidy, with pinned tool versions
+  (`scripts/check-format.sh`, `scripts/run-clang-tidy.sh`).
+- The C API rules (`docs/c-api-rules.md`) and the coding conventions
+  (`docs/coding-conventions.md`).
 
 To make a new library, read [docs/new-library.md](docs/new-library.md).
 
 ## Build
 
-Needs CMake 3.28 or later, Ninja, and a C++23 compiler (MSVC 2022, GCC 13,
-Clang 17, Apple Clang 15, or later).
+Needs CMake 3.28 or later, Ninja, and a C++23 compiler with `std::expected`
+(MSVC 2022 17.3, GCC 13, Clang 19, Apple Clang 15, or later).
 
 ```sh
 cmake --workflow --preset ci-sanitize     # Linux and macOS
@@ -34,6 +37,21 @@ To run some test cases only, give a part of the name:
 
 ```sh
 build/debug/tests/rakit_example_capi_tests version
+```
+
+## Code style
+
+Read [docs/coding-conventions.md](docs/coding-conventions.md). To check the
+format and run clang-tidy with the same tool versions as CI:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r scripts/tools-requirements.txt
+export PATH="$PWD/.venv/bin:$PATH"
+scripts/check-format.sh
+CC=clang CXX=clang++ cmake --preset ci-sanitize -B build/clang
+cmake --build build/clang
+scripts/run-clang-tidy.sh build/clang
 ```
 
 ## ABI check

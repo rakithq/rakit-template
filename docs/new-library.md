@@ -2,16 +2,21 @@
 
 1. Make a new repository from this template (on GitHub: "Use this template"),
    or copy the files of this repository into a new repository.
-2. Run the init script with the short name, the C prefix and the display
+2. Install the format and lint tools (see `scripts/tools-requirements.txt`),
+   then run the init script with the short name, the C prefix and the display
    name:
 
    ```sh
+   python3 -m venv .venv
+   .venv/bin/pip install -r scripts/tools-requirements.txt
+   export PATH="$PWD/.venv/bin:$PATH"
    sh scripts/init-library.sh audio rkau Audio
    ```
 
    The script renames `rakit_example` to `rakit_audio`, `rkex_` to `rkau_`,
    `RKEX_` to `RKAU_` and "Rakit Example" to "Rakit Audio", in file names and
-   in file contents. Then it removes itself and this file.
+   in file contents. It formats the C and C++ files again, because the new
+   names change line lengths. Then it removes itself and this file.
 3. Write a new `README.md`.
 4. Build and test:
 
