@@ -31,8 +31,8 @@ promises. This decision applies to all Rakit libraries.
 
    A change to the C++ code behind the C API is not a break when the C API,
    the ABI and the result stay the same.
-3. A public header of an optional part for development (for example
-   `include/rakit_ui_debug.h` in Rakit UI) has a weaker promise: from 1.0,
+3. A header of an optional part for development (rule 1.1), for example
+   `include/rakit_ui_debug.h` in Rakit UI, has a weaker promise: from 1.0,
    it can break in a minor version. A host that uses such a header must use
    a library with the same minor version as its header.
 4. Before 1.0, the major version stays 0. A minor version (0.2.0 to 0.3.0)
