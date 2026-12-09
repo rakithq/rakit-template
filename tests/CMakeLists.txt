@@ -18,12 +18,16 @@ if(NOT WIN32)
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
 endif()
 
-# Tests of the ABI struct check, with small ABI files, and of the benchmark
-# comparison, with fake benchmark programs. They need Python 3.
+# Tests of the ABI struct check, with small ABI files. They need Python 3.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND AND NOT WIN32)
     add_test(NAME rakit_check_abi_structs_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_abi_structs.sh ${PROJECT_SOURCE_DIR})
+endif()
+
+# Test of the benchmark comparison, with fake benchmark programs. It needs
+# Python 3.
+if(Python3_FOUND AND NOT WIN32)
     add_test(NAME rakit_check_compare_benchmarks_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_compare_benchmarks.sh
             ${PROJECT_SOURCE_DIR})
