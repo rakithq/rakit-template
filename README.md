@@ -66,11 +66,18 @@ It needs Linux, Python 3, and `abidiff` and `abidw` (package
 `abigail-tools`). See
 [docs/c-api-rules.md](docs/c-api-rules.md), section 9.
 
+<<<<<<< HEAD
 ## Releases
 
 Each release has a tag `vX.Y.Z` on `main`, and `CHANGELOG.md` tells what
 changed. The steps to make a release are in
 [docs/releasing.md](docs/releasing.md).
+=======
+## Benchmarks
+
+The C API benchmarks and the CI compare with the base commit are in
+[docs/benchmarks.md](docs/benchmarks.md).
+>>>>>>> feature/family-ci-parity
 
 ## License
 
