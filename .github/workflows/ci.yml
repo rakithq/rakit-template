@@ -191,8 +191,9 @@ jobs:
     env:
       CC: gcc-14
       CXX: g++-14
-      # The benchmarks that must not allocate (scripts/compare-benchmarks.py).
-      NO_ALLOCATION: --no-allocation get_version
+      # The benchmarks that must not allocate (scripts/compare-benchmarks.py):
+      # "--no-allocation NAME" for each. The example benchmark has none.
+      NO_ALLOCATION: ""
     steps:
       - uses: actions/checkout@v7
         with:
