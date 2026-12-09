@@ -44,12 +44,13 @@ void print(std::string_view name, Result result) {
     std::fflush(stdout);
 }
 
-// An example: 100 samples of 100,000 calls of rkex_get_version. The library
-// has no allocator yet, so the allocations are 0. Replace it with the
-// benchmarks of the performance targets of the library.
+// An example: 100 samples of 10,000,000 calls of rkex_get_version. A sample
+// takes some milliseconds, so that noise of the machine does not change the
+// median much. The library has no allocator yet, so the allocations are 0.
+// Replace it with the benchmarks of the performance targets of the library.
 Result get_version() {
     constexpr int samples = 100;
-    constexpr int calls = 100000;
+    constexpr int calls = 10000000;
     Result result;
     std::uint32_t sum = 0;
     for (int sample = 0; sample < samples; ++sample) {

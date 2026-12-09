@@ -18,7 +18,7 @@ TEXT.
 
 | Benchmark | What it measures | Target |
 | --- | --- | --- |
-| `get_version` | 100,000 calls of `rkex_get_version` (an example) | no allocation |
+| `get_version` | 10,000,000 calls of `rkex_get_version` (an example) | none |
 
 Replace the example with the benchmarks of the performance targets in the
 spec of the library.
@@ -28,9 +28,9 @@ spec of the library.
 The CI job "C API benchmarks (against the base)" builds the benchmarks of
 the pull request and of its base on the same runner, and runs them in turns
 with `scripts/compare-benchmarks.py`. A benchmark fails when it is more than
-1.10 times slower than the base and also more than 0.01 ms slower. The
-benchmarks in `NO_ALLOCATION` of the job must not allocate. The job writes
-a table to the summary of the run.
+1.10 times slower than the base and also more than 0.01 ms slower. Add
+`--no-allocation NAME` to `NO_ALLOCATION` of the job for each benchmark that
+must not allocate. The job writes a table to the summary of the run.
 
 Shared runners are noisy, so the job is not a required check. Check the
 absolute targets on one reference machine, and write the machine and the
