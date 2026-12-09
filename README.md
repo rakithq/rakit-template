@@ -56,6 +56,11 @@ cmake --build build/clang
 scripts/run-clang-tidy.sh build/clang
 ```
 
+## Benchmarks
+
+The C API benchmarks and the CI compare with the base commit are in
+[docs/benchmarks.md](docs/benchmarks.md).
+
 ## ABI check
 
 ```sh
