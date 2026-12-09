@@ -27,4 +27,7 @@
 5. Commit, push, and check that CI is green.
 
 The libraries are independent: after step 2, the new library owns its copy of
-the build files. To use a later change of the template, copy it by hand.
+the build files. To use a later change of the template, copy it by hand. The
+files in `scripts/family-files.txt` must stay the same as in the template
+([ADR 0004](adr/0004-family-files-copied-into-each-library.md)): the CI job
+"Family files (against rakit-template)" gives a warning when one is not.

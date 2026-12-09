@@ -12,10 +12,32 @@ add_test(NAME rakit_test_runner_self_test
         -DNO_CASES=$<TARGET_FILE:rakit_test_runner_no_cases>
         -P ${CMAKE_CURRENT_SOURCE_DIR}/runner/check_runner.cmake)
 
+# Shared test code (docs/adr/0004-family-files-copied-into-each-library.md):
+# the golden file compare and the counter of the global operator new. A test
+# program that links the counter counts all its calls to operator new.
+add_library(rakit_test_golden STATIC support/golden.cpp)
+target_include_directories(rakit_test_golden PUBLIC support)
+# The golden compare uses the standard C file functions, which MSVC marks as
+# deprecated.
+target_compile_definitions(rakit_test_golden PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>)
+add_library(rakit_test_new_counter STATIC support/global_new_counter.cpp)
+target_include_directories(rakit_test_new_counter PUBLIC support)
+
+# Self-test of the shared test code.
+rakit_add_test(rakit_test_support_self_test
+    SOURCES runner/support_cases.cpp
+    LIBRARIES rakit_test_golden rakit_test_new_counter)
+target_compile_definitions(rakit_test_support_self_test PRIVATE
+    RAKIT_TEST_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/runner/golden"
+    $<$<CXX_COMPILER_ID:MSVC>:_CRT_SECURE_NO_WARNINGS>)
+
 # Tests of the check scripts, with fake tools. They need a POSIX shell.
 if(NOT WIN32)
     add_test(NAME rakit_check_scripts_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
+    add_test(NAME rakit_check_family_files_test
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_family_files.sh ${PROJECT_SOURCE_DIR})
 endif()
 
 # Test of the changelog script, in a new git repository. It needs a POSIX
@@ -43,7 +65,7 @@ rakit_add_heap_check(rakit_heap_check_self_test TARGETS rakit_heap_check_fixture
 # Main seam: the public C API, used the way a host uses it.
 rakit_add_test(rakit_example_capi_tests
     SOURCES capi/version_tests.cpp
-    LIBRARIES rakit::example)
+    LIBRARIES rakit::example rakit_test_new_counter)
 
 # A C program that uses the C API. It checks that the header is valid C11 and
 # that a C host can link the library.
