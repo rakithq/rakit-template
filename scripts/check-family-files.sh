@@ -6,9 +6,9 @@
 #
 # Run it in the root folder of the library: the script compares the library
 # in the current folder, also when it is the copy of the script in the
-# template. TEMPLATE is a folder with a checkout of rakit-template. The list of family
-# files is scripts/family-files.txt of the template, so a new family file of
-# the template shows as missing here. For each file that is not the same, the
+# template. TEMPLATE is a folder with a checkout of rakit-template. The list
+# of family files is scripts/family-files.txt of the template, so a new
+# family file of the template shows as missing here. For each file that is not the same, the
 # script prints "different: PATH" or "missing: PATH". To fix a difference,
 # copy the file of the template, or put the change into the template first.
 #
