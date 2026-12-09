@@ -8,3 +8,5 @@ compile_commands.json
 .idea/
 .DS_Store
 /.venv/
+*.actual.txt
+__pycache__/
