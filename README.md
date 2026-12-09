@@ -56,6 +56,11 @@ cmake --build build/clang
 scripts/run-clang-tidy.sh build/clang
 ```
 
+## Benchmarks
+
+The C API benchmarks and the CI compare with the base commit are in
+[docs/benchmarks.md](docs/benchmarks.md).
+
 ## ABI check
 
 ```sh
@@ -65,11 +70,6 @@ sh scripts/abi-check.sh develop
 It needs Linux, Python 3, and `abidiff` and `abidw` (package
 `abigail-tools`). See
 [docs/c-api-rules.md](docs/c-api-rules.md), section 9.
-
-## Benchmarks
-
-The C API benchmarks and the CI compare with the base commit are in
-[docs/benchmarks.md](docs/benchmarks.md).
 
 ## License
 
