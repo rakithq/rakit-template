@@ -18,6 +18,14 @@ if(NOT WIN32)
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
 endif()
 
+# Test of the changelog script, in a new git repository. It needs a POSIX
+# shell and git.
+find_package(Git)
+if(Git_FOUND AND NOT WIN32)
+    add_test(NAME rakit_check_changelog_test
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_changelog.sh ${PROJECT_SOURCE_DIR})
+endif()
+
 # Tests of the ABI struct check, with small ABI files. They need Python 3.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND AND NOT WIN32)
