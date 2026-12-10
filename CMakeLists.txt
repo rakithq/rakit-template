@@ -18,6 +18,7 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(RakitBuild)
 
 option(RAKIT_EXAMPLE_BUILD_TESTS "Build the tests of Rakit Example" ${PROJECT_IS_TOP_LEVEL})
+option(RAKIT_EXAMPLE_BUILD_BENCHMARKS "Build the benchmarks of the C API (for development only)" OFF)
 
 add_library(rakit_example
     src/version.cpp)
@@ -27,4 +28,8 @@ rakit_configure_library(rakit_example PREFIX RKEX VERSION ${PROJECT_VERSION})
 if(RAKIT_EXAMPLE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+if(RAKIT_EXAMPLE_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
 endif()
