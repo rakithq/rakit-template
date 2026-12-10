@@ -133,6 +133,39 @@ jobs:
           git add -A
           sh scripts/check-format.sh
 
+  # The family files must be the same as in the template
+  # (docs/adr/0004-family-files-copied-into-each-library.md). A difference
+  # gives a warning, not a failure: a fix can be in a library before it is in
+  # the template.
+  family:
+    name: Family files (against rakit-template)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only the template has init-library.sh, and it has nothing to compare.
+      # A failed checkout must not block a merge: the job only warns.
+      - name: Check out the template
+        if: hashFiles('scripts/init-library.sh') == ''
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: rakithq/rakit-template
+          ref: develop
+          path: family-template
+
+      - name: Compare the family files with the template
+        if: hashFiles('scripts/init-library.sh') == ''
+        run: |
+          status=0
+          sh scripts/check-family-files.sh family-template >family-files.txt || status=$?
+          cat family-files.txt
+          if [ "$status" -eq 1 ]; then
+            echo "::warning title=Family files::$(grep -c . family-files.txt) family file(s) are not the same as in rakit-template develop. Copy them from the template, or put the change into the template first."
+          elif [ "$status" -ne 0 ]; then
+            echo "::warning title=Family files::Cannot compare the family files with rakit-template develop (exit status $status)."
+          fi
+
   abi:
     name: ABI check (C API)
     runs-on: ubuntu-24.04
