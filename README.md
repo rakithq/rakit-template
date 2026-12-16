@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo/rakit-template-wordmark-dark.svg">
+  <img alt="Rakit library template" src="docs/images/logo/rakit-template-wordmark-light.svg" height="72">
+</picture>
+
 # Rakit library template
 
 The start point for each Rakit library (Rakit UI, Rakit Audio, ...). It
@@ -21,6 +26,11 @@ gives:
   (`docs/coding-conventions.md`).
 
 To make a new library, read [docs/new-library.md](docs/new-library.md).
+
+A new library has its own logo. Replace the files in `docs/images/logo/` with
+the files of the library from the
+[brand folder](https://github.com/rakithq/.github/tree/main/brand), and change
+the paths and the `alt` text at the top of `README.md`.
 
 ## Build
 
