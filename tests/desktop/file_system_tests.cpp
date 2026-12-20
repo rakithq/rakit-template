@@ -6,6 +6,7 @@
 #include "rakit_test.hpp"
 #include "temporary_folder.hpp"
 
+#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
@@ -13,6 +14,13 @@
 #include <filesystem>
 #include <string>
 #include <string_view>
+
+#ifndef _WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+
+#include <ctime>
+#endif
 
 using rakit::test::TemporaryFolder;
 using RAKIT_DESKTOP_NAMESPACE::FileData;
@@ -211,6 +219,31 @@ TEST_CASE("desktop stamp changes with a change of the time of less than one seco
 
     CHECK(RAKIT_DESKTOP_NAMESPACE::stamp_file(path).time > before.time);
 }
+
+#ifndef _WIN32
+// A time of change after the year 2262 has more nanoseconds than a signed
+// 64-bit number holds. The stamp must still tell two such times apart.
+TEST_CASE("desktop stamp changes with a time of change after the year 2262") {
+    const TemporaryFolder folder("stamp_late_time");
+    const std::string path = folder.write(u8"menu.css", "12345");
+    constexpr time_t year_2300 = 10413792000; // 2300-01-01 00:00:00 UTC
+    const auto set_time = [&path](time_t seconds) {
+        const std::array<timespec, 2> times{
+            timespec{.tv_sec = seconds, .tv_nsec = 0},
+            timespec{.tv_sec = seconds, .tv_nsec = 0},
+        };
+        return utimensat(AT_FDCWD, path.c_str(), times.data(), 0) == 0;
+    };
+    REQUIRE(set_time(year_2300));
+    const FileStamp before = RAKIT_DESKTOP_NAMESPACE::stamp_file(path);
+    REQUIRE(set_time(year_2300 + 1));
+
+    const FileStamp after = RAKIT_DESKTOP_NAMESPACE::stamp_file(path);
+    CHECK(before.exists);
+    CHECK(after.exists);
+    CHECK(after.time != before.time);
+}
+#endif
 
 TEST_CASE("desktop stamp changes with the size at the same time of change") {
     const TemporaryFolder folder("stamp_same_time");
