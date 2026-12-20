@@ -26,6 +26,17 @@ add_library(rakit_example
 add_library(rakit::example ALIAS rakit_example)
 rakit_configure_library(rakit_example PREFIX RKEX VERSION ${PROJECT_VERSION})
 
+# Desktop helpers: the shared desktop file code (the desktop family files of
+# docs/adr/0005-desktop-helpers-as-family-files.md). The only module that
+# calls the operating system, so the core does not use it. A library adds its
+# public desktop API to this target and installs it as rakit_configure_library
+# does.
+add_library(rakit_example_desktop STATIC
+    src/desktop/file_system.cpp
+    src/desktop/native_path.cpp
+    src/desktop/watch_list.cpp)
+target_include_directories(rakit_example_desktop PRIVATE src)
+
 if(RAKIT_EXAMPLE_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)

@@ -24,6 +24,11 @@ gives:
 - Build options with an optional user config header
   (`src/rkex_build_options.h`, `config/`), and a test that builds the
   library as another build system does (`tests/foreign_build`).
+- A desktop module with the shared desktop file code: read a whole file
+  from a UTF-8 path, and a file watch for hot reload (`src/desktop/`,
+  [ADR 0005](docs/adr/0005-desktop-helpers-as-family-files.md)). No core
+  file includes it, and a test checks this
+  (`scripts/check-desktop-includes.sh`).
 - A format check and clang-tidy, with pinned tool versions
   (`scripts/check-format.sh`, `scripts/run-clang-tidy.sh`).
 - The C API rules (`docs/c-api-rules.md`) and the coding conventions
