@@ -38,6 +38,14 @@ if(NOT WIN32)
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
     add_test(NAME rakit_check_family_files_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_family_files.sh ${PROJECT_SOURCE_DIR})
+    add_test(NAME rakit_check_desktop_includes_test
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_desktop_includes.sh
+            ${PROJECT_SOURCE_DIR})
+    # No core file of this library includes a desktop header
+    # (the desktop helpers ADR in docs/adr).
+    add_test(NAME rakit_check_desktop_includes
+        COMMAND sh ${PROJECT_SOURCE_DIR}/scripts/check-desktop-includes.sh
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
     add_test(NAME rakit_check_build_options_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_build_options.sh ${PROJECT_SOURCE_DIR})
     # The --options mode of the ABI check, with fake tools. It needs git.
@@ -90,6 +98,13 @@ rakit_add_test(rakit_example_capi_tests
 # The bits that rkex_get_build_options() must give for the CMake options of
 # this build. Rakit Example has no build options.
 target_compile_definitions(rakit_example_capi_tests PRIVATE RAKIT_TEST_BUILD_OPTIONS=0U)
+
+# The desktop family files, with real files and fake file states
+# (the desktop helpers ADR in docs/adr).
+rakit_add_test(rakit_example_desktop_tests
+    SOURCES desktop/file_system_tests.cpp desktop/watch_list_tests.cpp
+    LIBRARIES rakit_example_desktop)
+target_include_directories(rakit_example_desktop_tests PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
 # A C program that uses the C API. It checks that the header is valid C11 and
 # that a C host can link the library.
