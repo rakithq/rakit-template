@@ -16,6 +16,9 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+# The library does not use C++ modules, so skip the module dependency scan.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
 set(RAKIT_SOURCE_DIR "" CACHE PATH "The source folder of the library")
 set(RAKIT_USER_CONFIG "" CACHE FILEPATH "The user config file")
