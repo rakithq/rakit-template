@@ -43,8 +43,8 @@ class FileCloser {
     std::FILE* file_;
 };
 
-// Memory from the C heap that is freed at the end of a scope, unless the
-// owner takes it.
+// Memory from the C heap. The block frees the memory at the end of a scope,
+// unless the owner takes it.
 class HeapBlock {
   public:
     HeapBlock() noexcept = default;
