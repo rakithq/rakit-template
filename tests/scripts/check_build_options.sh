@@ -23,17 +23,32 @@ make_library() {
     mkdir -p "$library/scripts" "$library/src" "$library/include" "$library/config" \
         "$library/tests/foreign_build"
     cp "$source_dir/scripts/check-build-options.sh" "$library/scripts/"
-    cat >"$library/src/build_options.h" <<'END'
+    cat >"$library/src/rkxx_build_options.h" <<'END'
 #pragma once
 #if defined(RKXX_USER_CONFIG)
 #include RKXX_USER_CONFIG
 #endif
 #if defined(RKXX_CMAKE_FEATURE)
+#error "RKXX_FEATURE: set the CMake option RAKIT_XX_FEATURE, not RKXX_USER_CONFIG"
 #define RKXX_FEATURE RKXX_CMAKE_FEATURE
 #endif
 #if defined(RKXX_CMAKE_MODE)
+#error "RKXX_MODE: set the CMake option RAKIT_XX_MODE, not RKXX_USER_CONFIG"
 #define RKXX_MODE RKXX_CMAKE_MODE
 #endif
+END
+    cat >"$library/CMakePresets.json" <<'END'
+{
+  "version": 6,
+  "configurePresets": [
+    { "name": "abi", "cacheVariables": { "BUILD_SHARED_LIBS": "ON" } },
+    {
+      "name": "abi-options",
+      "inherits": "abi",
+      "cacheVariables": { "RAKIT_XX_FEATURE": "OFF", "RAKIT_XX_MODE": "b" }
+    }
+  ]
+}
 END
     printf '/* #define RKXX_FEATURE 0 */\n/* #define RKXX_MODE RKXX_MODE_B */\n' \
         >"$library/config/rakit_xx_config_example.h"
@@ -116,11 +131,29 @@ make_library
 printf '#if 1\n#endif\nint mode(int RKXX_FEATURE_COUNT);\n' >>"$library/include/rakit_xx.h"
 expect "longer name is not the option" 0 "check-build-options: build options: 2, all in place"
 
-# A library with no options: the check still looks at the public headers.
+make_library
+sed -i.bak 's/, "RAKIT_XX_MODE": "b"//' "$library/CMakePresets.json"
+expect "option that the abi-options preset does not set" 1 \
+    "not set by the abi-options preset: RAKIT_XX_MODE"
+
+make_library
+rm "$library/CMakePresets.json"
+expect "no CMake presets" 1 "not set by the abi-options preset: RAKIT_XX_FEATURE
+not set by the abi-options preset: RAKIT_XX_MODE"
+
+make_library
+sed -i.bak 's/set the CMake option RAKIT_XX_MODE/set the CMake option/' \
+    "$library/src/rkxx_build_options.h"
+expect "option with no CMake option in its error" 1 \
+    "no CMake option in the #error of RKXX_MODE in src/rkxx_build_options.h"
+
+# A library with no options: the check still looks at the public headers,
+# and needs no preset.
 make_library
 printf '#pragma once\n#if defined(RKXX_USER_CONFIG)\n#include RKXX_USER_CONFIG\n#endif\n' \
-    >"$library/src/build_options.h"
+    >"$library/src/rkxx_build_options.h"
 : >"$library/tests/foreign_build/user_config.h"
+rm "$library/CMakePresets.json"
 expect "library with no options" 0 "check-build-options: build options: 0, all in place"
 
 make_library
@@ -128,8 +161,12 @@ rm "$library/config/rakit_xx_config_example.h"
 expect "no example file" 2 ""
 
 make_library
-rm "$library/src/build_options.h"
+rm "$library/src/rkxx_build_options.h"
 expect "no build options header" 2 ""
+
+make_library
+cp "$library/src/rkxx_build_options.h" "$library/src/rkyy_build_options.h"
+expect "two build options headers" 2 ""
 
 if [ "$failures" -ne 0 ]; then
     echo "$failures case(s) failed" >&2

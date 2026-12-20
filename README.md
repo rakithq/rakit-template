@@ -21,9 +21,9 @@ gives:
   (`.github/workflows/codeql.yml`).
 - An ABI check of the C API (`scripts/abi-check.sh`), also between the
   build options.
-- Build options with an optional user config header (`src/build_options.h`,
-  `config/`), and a test that builds the library as another build system
-  does (`tests/foreign_build`).
+- Build options with an optional user config header
+  (`src/rkex_build_options.h`, `config/`), and a test that builds the
+  library as another build system does (`tests/foreign_build`).
 - A format check and clang-tidy, with pinned tool versions
   (`scripts/check-format.sh`, `scripts/run-clang-tidy.sh`).
 - The C API rules (`docs/c-api-rules.md`) and the coding conventions

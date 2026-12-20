@@ -74,7 +74,7 @@ build_and_install() { # source_dir install_dir [preset]
 # Build options must not change the ABI: compare the default build with the
 # build with the other options, with no suppression.
 if [ "$base_ref" = "--options" ]; then
-    if ! grep -q '"name": "abi-options"' "$root/CMakePresets.json"; then
+    if ! (cd "$root" && cmake --list-presets=configure 2>/dev/null) | grep -q '"abi-options"'; then
         echo "abi-check: no 'abi-options' preset, so the build options have nothing to compare."
         exit 0
     fi

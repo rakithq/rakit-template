@@ -53,8 +53,9 @@ done
 
 for file in $files; do
     case "$file" in
-        *rakit_example*)
-            new=$(printf '%s' "$file" | sed "s/rakit_example/rakit_${name}/g")
+        *rakit_example* | *rkex*)
+            new=$(printf '%s' "$file" | sed -e "s/rakit_example/rakit_${name}/g" \
+                -e "s/rkex/${prefix}/g")
             mkdir -p "$(dirname "$new")"
             mv "$file" "$new"
             ;;

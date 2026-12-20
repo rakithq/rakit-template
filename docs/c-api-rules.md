@@ -140,12 +140,15 @@ create description, not build options.
 options work this way.
 
 1. An option is a macro `RKXX_<NAME>` with a value: 0 or 1, or a named value
-   `RKXX_<NAME>_<VALUE>`. `src/build_options.h` defines each option, so the
-   code reads its value with `#if`, never with `#ifdef`. The build uses
-   `-Wundef`, so an option with no value (a misspelled name, or a file that
-   does not include the header of the options) is an error, not a silent 0.
-2. `src/build_options.h` holds all options. Each source file that reads an
-   option includes it first. The header includes the user config file, then
+   `RKXX_<NAME>_<VALUE>`. `src/rkxx_build_options.h` defines each option,
+   so the code reads its value with `#if`, never with `#ifdef`. GCC and
+   Clang builds use `-Wundef`, so an option with no value (a misspelled
+   name, or a file that does not include the header of the options) is an
+   error, not a silent 0.
+2. `src/rkxx_build_options.h` holds all options. Its name has the prefix of
+   the library, so that a `build_options.h` of the user on the include path
+   cannot take its place. Each source file that reads an option includes it
+   first. The header includes the user config file, then
    takes the CMake values, then sets the defaults, then checks each value: an
    unknown value stops the build with `#error`.
 3. A build with another build system sets `RKXX_USER_CONFIG` to the name of
@@ -178,7 +181,7 @@ options work this way.
 
 To add an option:
 
-1. Add it to `src/build_options.h`, in this form:
+1. Add it to `src/rkxx_build_options.h`, in this form:
 
    ```c
    /* RKXX_FEATURE: 1 builds the feature, 0 leaves it out. Default: 1. */
@@ -196,6 +199,8 @@ To add an option:
    #endif
    ```
 
+   The first `#error` names the CMake option in this form:
+   `scripts/check-build-options.sh` reads it.
 2. Add the CMake option, and give its value to each target that compiles a
    file that reads the option:
    `target_compile_definitions(<target> PRIVATE RKXX_CMAKE_FEATURE=...)`.
@@ -207,5 +212,7 @@ To add an option:
 5. Set the value that is not the default in
    `tests/foreign_build/user_config.h`, in the `abi-options` preset, and in
    the expected bits of the foreign build test. Add a CI job or test that
-   builds and tests the library with that value.
+   builds and tests the library with that value. Add tests that a value from
+   CMake and from the user config file, and an unknown value, stop the build
+   (the foreign build test can compile only the header for them).
 6. Tell the option in `README.md`.
