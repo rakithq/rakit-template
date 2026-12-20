@@ -13,7 +13,8 @@
 # - a CMake file of the library (a CMakeLists.txt or cmake/*.cmake) sets each
 #   RKXX_CMAKE_<NAME>,
 # - no public header (include/) reads an option, an RKXX_CMAKE_<NAME> or
-#   RKXX_USER_CONFIG, so that an option cannot change the C API or the ABI.
+#   RKXX_USER_CONFIG in a preprocessor line, so that an option cannot change
+#   the C API or the ABI. A comment can name an option.
 #
 # For each problem, the script prints one line.
 #
@@ -47,6 +48,18 @@ has_name() { # NAME FILE...
     grep -Eq "(^|[^A-Za-z0-9_])$name([^A-Za-z0-9_]|\$)" "$@"
 }
 
+# True when a preprocessor line of FILE contains NAME as a whole name. A line
+# that ends with a backslash goes on in the next line.
+reads_name() { # NAME FILE
+    awk -v name="$1" '
+        BEGIN { pattern = "(^|[^A-Za-z0-9_])" name "([^A-Za-z0-9_]|$)" }
+        continued || /^[ \t]*#/ {
+            if ($0 ~ pattern) found = 1
+            continued = /\\$/
+        }
+        END { exit found ? 0 : 1 }' "$2"
+}
+
 cmake_names=$(grep -Eo 'RK[A-Z0-9]*_CMAKE_[A-Z0-9_]+' "$header" | sort -u || true)
 cmake_files=$(find "$root" \( -path "$root/build" -o -path "$root/.git" \) -prune -o \
     \( -name CMakeLists.txt -o -path "$root/cmake/*.cmake" \) -type f -print)
@@ -76,13 +89,13 @@ for file in $headers; do
     for cmake_name in $cmake_names; do
         option=$(printf '%s' "$cmake_name" | sed 's/_CMAKE_/_/')
         for name in "$option" "$cmake_name"; do
-            if has_name "$name" "$file"; then
+            if reads_name "$name" "$file"; then
                 echo "public header reads $name: ${file#"$root"/}"
                 problems=$((problems + 1))
             fi
         done
     done
-    if has_name "$user_config" "$file"; then
+    if reads_name "$user_config" "$file"; then
         echo "public header reads $user_config: ${file#"$root"/}"
         problems=$((problems + 1))
     fi

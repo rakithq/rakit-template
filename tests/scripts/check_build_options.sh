@@ -104,6 +104,18 @@ printf '#if RKXX_CMAKE_MODE\n#endif\n' >"$library/include/more/part.h"
 expect "header in a subfolder reads a CMake option" 1 \
     "public header reads RKXX_CMAKE_MODE: include/more/part.h"
 
+make_library
+printf '/* RKXX_FEATURE and RKXX_USER_CONFIG change nothing here. */\n' >>"$library/include/rakit_xx.h"
+expect "comment names an option" 0 "check-build-options: 2 build options, all in place"
+
+make_library
+printf '#define RKXX_GROUP 1 + \\\n    RKXX_MODE\n' >>"$library/include/rakit_xx.h"
+expect "macro on two lines reads an option" 1 "public header reads RKXX_MODE: include/rakit_xx.h"
+
+make_library
+printf '#if 1\n#endif\nint mode(int RKXX_FEATURE_COUNT);\n' >>"$library/include/rakit_xx.h"
+expect "longer name is not the option" 0 "check-build-options: 2 build options, all in place"
+
 # A library with no options: the check still looks at the public headers.
 make_library
 printf '#pragma once\n#if defined(RKXX_USER_CONFIG)\n#include RKXX_USER_CONFIG\n#endif\n' \
