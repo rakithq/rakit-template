@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <expected>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -41,11 +42,12 @@ std::string read_text(std::string_view path) {
     return text;
 }
 
-FileError read_error(std::string_view path) {
+// The error of a read of `path`, or no value when the read does not fail.
+std::optional<FileError> read_error(std::string_view path) {
     const std::expected<FileData, FileError> file = RAKIT_DESKTOP_NAMESPACE::read_file(path);
     if (file) {
         RAKIT_DESKTOP_NAMESPACE::free_file(file->data);
-        return FileError::invalid_path;
+        return std::nullopt;
     }
     return file.error();
 }
