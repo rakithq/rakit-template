@@ -40,6 +40,12 @@ if(NOT WIN32)
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_family_files.sh ${PROJECT_SOURCE_DIR})
     add_test(NAME rakit_check_build_options_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_build_options.sh ${PROJECT_SOURCE_DIR})
+    # The --options mode of the ABI check, with fake tools. It needs git.
+    find_package(Git)
+    if(Git_FOUND)
+        add_test(NAME rakit_check_abi_check_test
+            COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_abi_check.sh ${PROJECT_SOURCE_DIR})
+    endif()
     # The build options of this library are in all the places that they must
     # be in, and no public header reads them (docs/c-api-rules.md, section 10).
     add_test(NAME rakit_check_build_options

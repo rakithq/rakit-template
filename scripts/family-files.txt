@@ -26,6 +26,7 @@ tests/runner/golden/same.txt
 tests/runner/no_cases.cpp
 tests/runner/runner_cases.cpp
 tests/runner/support_cases.cpp
+tests/scripts/check_abi_check.sh
 tests/scripts/check_abi_structs.sh
 tests/scripts/check_build_options.sh
 tests/scripts/check_changelog.sh
