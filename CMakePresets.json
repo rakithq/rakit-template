@@ -58,6 +58,11 @@
         "RAKIT_EXAMPLE_BUILD_TESTS": "OFF"
       }
     },
+    {
+      "name": "abi-options",
+      "displayName": "As abi, with each build option at a value that is not its default",
+      "inherits": "abi"
+    },
     { "name": "ci-sanitize", "inherits": ["ci", "sanitize"] },
     { "name": "ci-sanitize-msvc", "inherits": ["ci", "sanitize-msvc"] },
     { "name": "ci-release", "inherits": ["ci", "release"] }
@@ -68,6 +73,7 @@
     { "name": "sanitize", "configurePreset": "sanitize" },
     { "name": "sanitize-msvc", "configurePreset": "sanitize-msvc" },
     { "name": "abi", "configurePreset": "abi" },
+    { "name": "abi-options", "configurePreset": "abi-options" },
     { "name": "ci-sanitize", "configurePreset": "ci-sanitize" },
     { "name": "ci-sanitize-msvc", "configurePreset": "ci-sanitize-msvc" },
     { "name": "ci-release", "configurePreset": "ci-release" }

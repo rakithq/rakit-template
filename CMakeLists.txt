@@ -21,6 +21,7 @@ option(RAKIT_EXAMPLE_BUILD_TESTS "Build the tests of Rakit Example" ${PROJECT_IS
 option(RAKIT_EXAMPLE_BUILD_BENCHMARKS "Build the benchmarks of the C API (for development only)" OFF)
 
 add_library(rakit_example
+    src/build_options.cpp
     src/version.cpp)
 add_library(rakit::example ALIAS rakit_example)
 rakit_configure_library(rakit_example PREFIX RKEX VERSION ${PROJECT_VERSION})

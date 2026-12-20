@@ -18,6 +18,8 @@
    in file contents. It formats the C and C++ files again, because the new
    names change line lengths. Then it removes itself and this file.
 3. Write a new `README.md`.
+   The new library has no build options. To add one, follow
+   [docs/c-api-rules.md](c-api-rules.md), section 10.
 4. Build and test:
 
    ```sh
