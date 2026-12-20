@@ -1,4 +1,6 @@
-#include "rkex_build_options.h"
+// Rakit Example has no build options yet. A library with options sets its
+// RKEX_BUILD_OPTION_* bits here from them.
+#include "rkex_build_options.h" // IWYU pragma: keep
 
 #include "rakit_example.h"
 
