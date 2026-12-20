@@ -67,7 +67,7 @@ expect() {
 }
 
 make_library
-expect "all options in place" 0 "check-build-options: 2 build options, all in place"
+expect "all options in place" 0 "check-build-options: build options: 2, all in place"
 
 make_library
 printf '/* #define RKXX_FEATURE 0 */\n' >"$library/config/rakit_xx_config_example.h"
@@ -87,7 +87,7 @@ make_library
 mkdir -p "$library/cmake"
 printf 'target_compile_definitions(x PRIVATE RKXX_CMAKE_FEATURE=1)\n' >"$library/CMakeLists.txt"
 printf 'set(_defs RKXX_CMAKE_MODE=2)\n' >"$library/cmake/RakitXxOptions.cmake"
-expect "option that a CMake module sets" 0 "check-build-options: 2 build options, all in place"
+expect "option that a CMake module sets" 0 "check-build-options: build options: 2, all in place"
 
 make_library
 printf '#if RKXX_FEATURE\n#endif\n' >>"$library/include/rakit_xx.h"
@@ -106,7 +106,7 @@ expect "header in a subfolder reads a CMake option" 1 \
 
 make_library
 printf '/* RKXX_FEATURE and RKXX_USER_CONFIG change nothing here. */\n' >>"$library/include/rakit_xx.h"
-expect "comment names an option" 0 "check-build-options: 2 build options, all in place"
+expect "comment names an option" 0 "check-build-options: build options: 2, all in place"
 
 make_library
 printf '#define RKXX_GROUP 1 + \\\n    RKXX_MODE\n' >>"$library/include/rakit_xx.h"
@@ -114,14 +114,14 @@ expect "macro on two lines reads an option" 1 "public header reads RKXX_MODE: in
 
 make_library
 printf '#if 1\n#endif\nint mode(int RKXX_FEATURE_COUNT);\n' >>"$library/include/rakit_xx.h"
-expect "longer name is not the option" 0 "check-build-options: 2 build options, all in place"
+expect "longer name is not the option" 0 "check-build-options: build options: 2, all in place"
 
 # A library with no options: the check still looks at the public headers.
 make_library
 printf '#pragma once\n#if defined(RKXX_USER_CONFIG)\n#include RKXX_USER_CONFIG\n#endif\n' \
     >"$library/src/build_options.h"
 : >"$library/tests/foreign_build/user_config.h"
-expect "library with no options" 0 "check-build-options: 0 build options, all in place"
+expect "library with no options" 0 "check-build-options: build options: 0, all in place"
 
 make_library
 rm "$library/config/rakit_xx_config_example.h"

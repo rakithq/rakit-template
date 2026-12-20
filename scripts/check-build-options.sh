@@ -104,4 +104,4 @@ done
 if [ "$problems" -ne 0 ]; then
     exit 1
 fi
-echo "check-build-options: $count build options, all in place"
+echo "check-build-options: build options: $count, all in place"
