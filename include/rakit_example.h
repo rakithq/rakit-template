@@ -65,12 +65,31 @@ extern "C" {
 /**
  * @brief Gives the version of the compiled library.
  *
- * This is the only function that does not return a result code, because it
- * cannot fail. A host can compare the result with RKEX_VERSION.
+ * It does not return a result code, because it cannot fail
+ * (docs/c-api-rules.md, rule 5.5). A host can compare the result with
+ * RKEX_VERSION.
  *
  * @return The version of the library, packed with RKEX_MAKE_VERSION.
  */
 RKEX_API uint32_t rkex_get_version(void);
+
+/* ------------------------------------------------------------------------
+ * Build options
+ * ------------------------------------------------------------------------ */
+
+/**
+ * @brief Gives the build options of the compiled library.
+ *
+ * Build options are choices that change the compiled library, for example a
+ * decoder that a build can leave out. They never change this header or the
+ * ABI (docs/c-api-rules.md, section 10). A host or a language binding can use
+ * this function to check what a prebuilt library can do.
+ *
+ * Rakit Example has no build options, so the result is always 0.
+ *
+ * @return A set of RKEX_BUILD_OPTION_* bits.
+ */
+RKEX_API uint32_t rkex_get_build_options(void);
 
 #ifdef __cplusplus
 }

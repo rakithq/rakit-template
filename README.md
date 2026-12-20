@@ -19,7 +19,11 @@ gives:
   Clang), with sanitizers (`.github/workflows/ci.yml`).
 - CodeQL code scanning of the C and C++ code and of the workflows
   (`.github/workflows/codeql.yml`).
-- An ABI check of the C API (`scripts/abi-check.sh`).
+- An ABI check of the C API (`scripts/abi-check.sh`), also between the
+  build options.
+- Build options with an optional user config header (`src/build_options.h`,
+  `config/`), and a test that builds the library as another build system
+  does (`tests/foreign_build`).
 - A format check and clang-tidy, with pinned tool versions
   (`scripts/check-format.sh`, `scripts/run-clang-tidy.sh`).
 - The C API rules (`docs/c-api-rules.md`) and the coding conventions
@@ -51,6 +55,17 @@ To run some test cases only, give a part of the name:
 build/debug/tests/rakit_example_capi_tests version
 ```
 
+## Build options
+
+Build options are choices that change the compiled library, for example a
+decoder that a build can leave out. They never change the public header or
+the ABI. With the CMake files of the library, set them with CMake options.
+With another build system, set them in a user config file:
+[config/rakit_example_config_example.h](config/rakit_example_config_example.h)
+tells how. `rkex_get_build_options()` gives the options of a compiled
+library. Rakit Example has no build options; to add one, read
+[docs/c-api-rules.md](docs/c-api-rules.md), section 10.
+
 ## Code style
 
 Read [docs/coding-conventions.md](docs/coding-conventions.md). To check the
@@ -75,11 +90,12 @@ The C API benchmarks and the CI compare with the base commit are in
 
 ```sh
 sh scripts/abi-check.sh develop
+sh scripts/abi-check.sh --options
 ```
 
 It needs Linux, Python 3, and `abidiff` and `abidw` (package
 `abigail-tools`). See
-[docs/c-api-rules.md](docs/c-api-rules.md), section 9.
+[docs/c-api-rules.md](docs/c-api-rules.md), sections 9 and 10.
 
 ## Releases
 

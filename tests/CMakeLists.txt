@@ -38,6 +38,13 @@ if(NOT WIN32)
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_scripts.sh ${PROJECT_SOURCE_DIR})
     add_test(NAME rakit_check_family_files_test
         COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_family_files.sh ${PROJECT_SOURCE_DIR})
+    add_test(NAME rakit_check_build_options_test
+        COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_build_options.sh ${PROJECT_SOURCE_DIR})
+    # The build options of this library are in all the places that they must
+    # be in, and no public header reads them (docs/c-api-rules.md, section 10).
+    add_test(NAME rakit_check_build_options
+        COMMAND sh ${PROJECT_SOURCE_DIR}/scripts/check-build-options.sh
+        WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()
 
 # Test of the changelog script, in a new git repository. It needs a POSIX
@@ -72,8 +79,11 @@ rakit_add_heap_check(rakit_heap_check_self_test TARGETS rakit_heap_check_fixture
 
 # Main seam: the public C API, used the way a host uses it.
 rakit_add_test(rakit_example_capi_tests
-    SOURCES capi/version_tests.cpp
+    SOURCES capi/build_options_tests.cpp capi/version_tests.cpp
     LIBRARIES rakit::example rakit_test_new_counter)
+# The bits that rkex_get_build_options() must give for the CMake options of
+# this build. Rakit Example has no build options.
+target_compile_definitions(rakit_example_capi_tests PRIVATE RAKIT_TEST_BUILD_OPTIONS=0U)
 
 # A C program that uses the C API. It checks that the header is valid C11 and
 # that a C host can link the library.
@@ -81,3 +91,34 @@ add_executable(rakit_example_c_host capi/c_host.c)
 target_link_libraries(rakit_example_c_host PRIVATE rakit::example)
 set_target_properties(rakit_example_c_host PROPERTIES LINKER_LANGUAGE CXX)
 add_test(NAME rakit_example_c_host COMMAND rakit_example_c_host)
+
+# The library built as another build system builds it, with a user config
+# file and none of the CMake files of the library (docs/c-api-rules.md,
+# section 10). The first test checks the build options of the result. The
+# second one gives a user config file that stops the build with a message,
+# to show that the library reads the file.
+set(_foreign_build_options
+    -DCMAKE_BUILD_TYPE=Debug
+    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+    "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
+    "-DCMAKE_CXX_COMPILER_LAUNCHER=${CMAKE_CXX_COMPILER_LAUNCHER}"
+    "-DRAKIT_SOURCE_DIR=${PROJECT_SOURCE_DIR}")
+add_test(NAME rakit_example_foreign_build
+    COMMAND ${CMAKE_CTEST_COMMAND}
+        --build-and-test "${CMAKE_CURRENT_SOURCE_DIR}/foreign_build"
+            "${CMAKE_CURRENT_BINARY_DIR}/foreign_build"
+        --build-generator "${CMAKE_GENERATOR}"
+        --build-options ${_foreign_build_options}
+            "-DRAKIT_USER_CONFIG=${CMAKE_CURRENT_SOURCE_DIR}/foreign_build/user_config.h"
+            -DRAKIT_EXPECTED_BUILD_OPTIONS=0U
+        --test-command ${CMAKE_CTEST_COMMAND} --output-on-failure)
+add_test(NAME rakit_example_user_config_read
+    COMMAND ${CMAKE_CTEST_COMMAND}
+        --build-and-test "${CMAKE_CURRENT_SOURCE_DIR}/foreign_build"
+            "${CMAKE_CURRENT_BINARY_DIR}/user_config_read"
+        --build-generator "${CMAKE_GENERATOR}"
+        --build-options ${_foreign_build_options}
+            "-DRAKIT_USER_CONFIG=${CMAKE_CURRENT_SOURCE_DIR}/foreign_build/user_config_error.h")
+set_tests_properties(rakit_example_user_config_read PROPERTIES
+    PASS_REGULAR_EXPRESSION "rakit test: the library reads the user config file")
