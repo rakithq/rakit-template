@@ -23,7 +23,7 @@ TEXT.
 Replace the example with the benchmarks of the performance targets in the
 spec of the library.
 
-## Compare with the base in CI
+## Compare with the base and the last release in CI
 
 The CI job "C API benchmarks (against the base)" builds the benchmarks of
 the pull request and of its base on the same runner, and runs them in turns
@@ -32,6 +32,14 @@ with `scripts/compare-benchmarks.py`. A benchmark fails when it is more than
 `--no-allocation NAME` to `NO_ALLOCATION` of the job for each benchmark that
 must not allocate. The job writes a table to the summary of the run.
 
-Shared runners are noisy, so the job is not a required check. Check the
+The job "C API benchmarks (against the last release)" does the same with the
+last version tag that the branch contains. It finds many small slow changes
+that together are too much. A failure of this job only does not have to come
+from the pull request itself: look at the changes since that release too. A
+new benchmark has nothing to compare with until the next release, and with no
+release the job only runs the benchmarks. A benchmark that was renamed or
+removed after the last release fails the job until the next release.
+
+Shared runners are noisy, so the two jobs are not required checks. Check the
 absolute targets on one reference machine, and write the machine and the
 numbers in this file.
